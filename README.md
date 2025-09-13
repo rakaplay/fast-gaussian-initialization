@@ -11,7 +11,7 @@ Key features include:
 - Basic test renderer (test_render)
 - Open3D viewer integration (view_ply)
 
-Adds pyproject.toml for packaging and dependency management.
+Added pyproject.toml for packaging and dependency management
 
 I'll add way more information later :)
 Version 0.0.2, btw!
