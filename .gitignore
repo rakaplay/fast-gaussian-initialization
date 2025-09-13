@@ -1,2 +1,7 @@
-fastgi.egg-info
 /fastgi/__pycache__
+gs_test.ply
+gs_example.ply
+/dist
+gs_test.ply
+*.egg-info
+__pycache__

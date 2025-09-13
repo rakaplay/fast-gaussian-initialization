@@ -3,8 +3,9 @@ requires = ["setuptools>=61.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "fastgi"
-version = "0.1.0"
+name = "fast-gaussian-initialization"
+version = "0.0.2"
+license = "MIT" 
 authors = [
   { name="rakaplay", email="161695371+rakaplay@users.noreply.github.com"},
 ]
@@ -13,7 +14,6 @@ readme = "README.md"
 requires-python = ">=3.9"
 classifiers = [
     "Programming Language :: Python :: 3",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Topic :: Scientific/Engineering :: Visualization",
 ]

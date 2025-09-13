@@ -5,10 +5,9 @@ from scipy.spatial.transform import Rotation as R
 from tqdm import tqdm
 import math
 
-# Мы импортируем конфиг, чтобы использовать его типы
 from .config import RenderConfig
 
-# --- КЛЮЧЕВОЕ ИЗМЕНЕНИЕ: Оборачиваем всё в функцию `render_gaussians` ---
+
 def render_gaussians(gaussians: dict, config: RenderConfig) -> np.ndarray:
     """
     Renders an image from a dictionary of Gaussian data based on a RenderConfig.
@@ -21,18 +20,16 @@ def render_gaussians(gaussians: dict, config: RenderConfig) -> np.ndarray:
         np.ndarray: The rendered image as a NumPy array (H, W, 3) in uint8 format.
     """
     
-    # --- 1. Извлекаем данные из аргументов, а не из файла ---
+
     positions = gaussians["positions"].astype(np.float32)
     scales = np.exp(gaussians["scales"].astype(np.float32)) # Convert log-scales to scales
     quats = gaussians["quaternions"].astype(np.float32)
     colors = gaussians["colors"].astype(np.float32)
     opacities = gaussians["opacities"].astype(np.float32)
 
-    # --- 2. Используем настройки из объекта config ---
     W, H = config.resolution
     BG_COLOR = np.array(config.bg_color) * 255.0 # Convert 0-1 color to 0-255
 
-    # --- 3. Логика камеры (взята из твоего скрипта) ---
     def setup_camera(cam_pos, target_pos):
         forward = target_pos - cam_pos
         forward_norm = np.linalg.norm(forward)
@@ -66,7 +63,6 @@ def render_gaussians(gaussians: dict, config: RenderConfig) -> np.ndarray:
 
     R_cam = setup_camera(cam_pos, target_pos)
 
-    # --- 4. Остальная логика рендера (почти без изменений) ---
     cam_coords = (positions - cam_pos) @ R_cam.T
     depth_order = np.argsort(cam_coords[:, 2])[::-1]
 
@@ -105,7 +101,9 @@ def render_gaussians(gaussians: dict, config: RenderConfig) -> np.ndarray:
         
         try:
             vals, vecs = np.linalg.eigh(cov_2d)
-        except np.linalg.LinAlgError:
+        except np.linalg.LinAlgError as e:
+            import warnings
+            warnings.warn(f"np.linalg.LinAlgError: {e}")
             continue
             
         vals = np.maximum(vals, 1e-8)
@@ -137,5 +135,4 @@ def render_gaussians(gaussians: dict, config: RenderConfig) -> np.ndarray:
         current_color = canvas_rgb[ymin:ymax, xmin:xmax]
         canvas_rgb[ymin:ymax, xmin:xmax] = splat_color * alpha + current_color * (1 - alpha)
 
-    # --- 5. Возвращаем изображение как массив, а не сохраняем ---
     return np.clip(canvas_rgb, 0, 255).astype(np.uint8)

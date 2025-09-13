@@ -85,12 +85,6 @@ class Fit:
         print(f"Clustering complete. Found {len(clusters)} clusters.")
         return clusters
 
-    def _gaussianize_clusters(self, clusters: List[np.ndarray]):
-        # ... (здесь твой код из gaussianize_clusters_with_gmm, но слегка измененный) ...
-        # Я немного поправил его, чтобы он был более читаемым и использовал self.config
-        # Полный код будет в конце.
-        pass # Placeholder
-
     def _run_pipeline(self):
         """Executes the full clustering and Gaussian fitting pipeline."""
         clusters = self._cluster_greedy()
@@ -110,8 +104,6 @@ class Fit:
         render_config = config if config is not None else RenderConfig()
         
         return render_gaussians(self.gaussians, render_config)
-
-# Вставьте этот метод в класс Fit в файле fastgi/core.py
 
     def _gaussianize_clusters(self, clusters: List[np.ndarray]) -> dict:
         """

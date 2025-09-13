@@ -7,20 +7,28 @@ from typing import Tuple, Optional
 from .config import PlyConfig
 
 class PlyFile:
-    """Represents a point cloud read from a PLY file."""
-    def __init__(self, path: str, config: Optional[PlyConfig] = None):
+    """Represents a point cloud read from a PLY file or creates a default black cloud."""
+    def __init__(self, path: Optional[str] = None, config: Optional['PlyConfig'] = None, 
+                 default_points: int = 1000):
         self.path = path
         self.config = config if config is not None else PlyConfig()
         self.points: np.ndarray = np.array([])
         self.colors: np.ndarray = np.array([])
-        self._load()
+
+        if path is not None:
+            try:
+                self._load()
+            except (IOError, ValueError) as e:
+                print(f"Failed to load PLY file '{path}': {e}")
+                print("Creating default black point cloud at origin.")
+                self._create_default(default_points)
+        else:
+            # No path provided → create default
+            self._create_default(default_points)
 
     def _load(self):
         """Flexible PLY reader."""
-        try:
-            plydata = PlyData.read(self.path)
-        except Exception as e:
-            raise IOError(f"Error reading PLY file {self.path}: {e}")
+        plydata = PlyData.read(self.path)
 
         for element in plydata.elements:
             if 'vertex' not in element.name:
@@ -41,13 +49,17 @@ class PlyFile:
                         colors_raw /= 255.0
                     self.colors = np.clip(colors_raw, 0.0, 1.0)
                 else:
-                    # If no colors, use gray
-                    self.colors = np.full_like(self.points, 0.5, dtype=np.float32)
-                
+                    self.colors = np.full_like(self.points, 0.0, dtype=np.float32)  # black
                 print(f"Loaded {len(self.points)} points from {self.path}")
                 return
         
         raise ValueError("Could not find a vertex element with position properties in the PLY file.")
+
+    def _create_default(self, n_points: int):
+        """Creates a point cloud with all points at origin and black color."""
+        self.points = np.zeros((n_points, 3), dtype=np.float32)
+        self.colors = np.zeros_like(self.points, dtype=np.float32)  # black
+        print(f"Created default black point cloud with {n_points} points at origin.")
 
 def _sh_from_rgb(rgb):
     """Converts RGB to spherical harmonics DC component."""

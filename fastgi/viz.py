@@ -29,12 +29,16 @@ def view_ply(path: str, window_size: tuple[int, int] = (400, 400)):
     if not pcd.has_points():
         print("Warning: The PLY file contains no points.")
         return
-        
+    
     # --- Настройка размера окна ---
     vis = o3d.visualization.Visualizer()
     vis.create_window(window_name="FastGI PLY Viewer", width=window_size[0], height=window_size[1])
     vis.add_geometry(pcd)
-    
+    opt = vis.get_render_option()
+    opt.point_size = 2.0
+    opt.background_color = np.array([0.06, 0.06, 0.08])
+
+    opt.show_coordinate_frame = True  # можно оставить или убрать
     ctr = vis.get_view_control()
     ctr.set_zoom(0.8) 
 
